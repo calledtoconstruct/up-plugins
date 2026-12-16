@@ -41,3 +41,10 @@ def autostart_dir() -> Path:
 
 def state_dir() -> Path:
     return home() / ".local/state/up"
+
+
+def upquick_root() -> Path:
+    override = os.environ.get("UPQUICK_PLUGIN_ROOT")
+    if override:
+        return Path(override)
+    return Path("/usr/local/share/upquick/plugins")

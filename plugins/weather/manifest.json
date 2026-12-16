@@ -1,0 +1,11 @@
+{
+  "id": "weather",
+  "name": "Weather",
+  "summary": "Weather on the bar. The card opens from that item.",
+  "version": "0.1.0",
+  "role": "weather",
+  "upquick": {
+    "slot": "weather",
+    "entry": "main.js"
+  }
+}

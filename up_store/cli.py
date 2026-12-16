@@ -1,7 +1,7 @@
 import sys
 
 from up_store.paths import source_root
-from up_store.service import install, load_state, remove, rows, update, update_available
+from up_store.service import install, install_defaults, load_state, remove, rows, update, update_available
 
 
 def main(argv=None):
@@ -30,6 +30,10 @@ def main(argv=None):
         else:
             update(source, plugin_id)
         print(plugin_id)
+        return 0
+    if command == "install-defaults":
+        for plugin_id in install_defaults(source):
+            print(plugin_id)
         return 0
     if command == "install-all":
         for row in rows(source):

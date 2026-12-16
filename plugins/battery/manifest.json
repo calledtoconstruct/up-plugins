@@ -1,0 +1,11 @@
+{
+  "id": "battery",
+  "name": "Battery",
+  "summary": "Battery on the bar. The card opens from that item.",
+  "version": "0.1.0",
+  "role": "battery",
+  "upquick": {
+    "slot": "battery",
+    "entry": "main.js"
+  }
+}

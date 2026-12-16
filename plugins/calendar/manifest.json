@@ -1,0 +1,11 @@
+{
+  "id": "calendar",
+  "name": "Calendar",
+  "summary": "Month on the bar. The card opens from that item.",
+  "version": "0.1.0",
+  "role": "date",
+  "upquick": {
+    "slot": "date",
+    "entry": "main.js"
+  }
+}

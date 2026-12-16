@@ -4,8 +4,8 @@ import shutil
 import stat
 from pathlib import Path
 
-from up_store.catalog import StoreError, load_catalog, read_manifest, version_key
-from up_store.paths import autostart_dir, bin_dir, config_dir, plugin_dir, state_file
+from up_store.catalog import StoreError, default_ids, load_catalog, read_manifest, version_key
+from up_store.paths import autostart_dir, bin_dir, config_dir, plugin_dir, state_file, upquick_root
 
 
 def load_state():
@@ -47,8 +47,9 @@ def _copy_plugin(source: Path, plugin_id: str):
     if destination.exists():
         shutil.rmtree(destination)
     shutil.copytree(origin, destination)
-    bin_path = destination / manifest["bin"]
-    bin_path.chmod(bin_path.stat().st_mode | stat.S_IEXEC)
+    if manifest.get("bin"):
+        bin_path = destination / manifest["bin"]
+        bin_path.chmod(bin_path.stat().st_mode | stat.S_IEXEC)
     return manifest
 
 
@@ -94,11 +95,70 @@ def _remove_autostart(plugin_id: str):
             path.unlink()
 
 
+def _remove_tree(path: Path):
+    if path.is_symlink():
+        path.unlink()
+    elif path.exists():
+        shutil.rmtree(path)
+
+
 def _unlink_bin(manifest):
+    if not manifest.get("bin"):
+        return
     link = bin_dir() / manifest["bin"]
     expected = plugin_dir(manifest["id"]) / manifest["bin"]
     if link.is_symlink() and link.resolve() == expected.resolve():
         link.unlink()
+
+
+def _card_slot(directory: Path):
+    path = directory / "upquick.json"
+    if not path.is_file() or path.is_symlink():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    return data.get("id"), data.get("slot")
+
+
+def _retire_slot(slot: str, keep: str):
+    root = upquick_root()
+    if not root.is_dir():
+        return
+    for child in root.iterdir():
+        if not child.is_dir() or child.name == keep or child.is_symlink():
+            continue
+        found = _card_slot(child)
+        if found is not None and found[1] == slot:
+            _remove_tree(child)
+
+
+def _place_card(manifest):
+    card = manifest["upquick"]
+    _retire_slot(card["slot"], manifest["id"])
+    destination = upquick_root() / manifest["id"]
+    _remove_tree(destination)
+    destination.mkdir(parents=True)
+    origin = plugin_dir(manifest["id"])
+    names = ["upquick.json", card["entry"]]
+    for path in origin.iterdir():
+        if path.is_file() and path.suffix == ".png":
+            names.append(path.name)
+    for name in names:
+        shutil.copy2(origin / name, destination / name)
+
+
+def _unplace_card(manifest):
+    card = manifest.get("upquick")
+    if not card:
+        return
+    destination = upquick_root() / manifest["id"]
+    found = _card_slot(destination)
+    if found is not None and found[0] == manifest["id"]:
+        _remove_tree(destination)
 
 
 def disable(plugin_id: str):
@@ -110,6 +170,7 @@ def disable(plugin_id: str):
     if (directory / "manifest.json").is_file():
         manifest = read_manifest(directory)
         _unlink_bin(manifest)
+        _unplace_card(manifest)
     _remove_autostart(plugin_id)
     installed["enabled"] = False
     save_state(state)
@@ -134,18 +195,22 @@ def install(source: Path, plugin_id: str):
     manifest = _copy_plugin(source, plugin_id)
     _remember_source(source)
     _disable_role(manifest["role"], manifest["id"])
-    link = _link_bin(manifest)
-    _write_autostart(manifest, link)
-    if manifest["role"] == "lock":
-        from up_store.tools.lock import enable as enable_lock
-        enable_lock()
+    if manifest.get("upquick"):
+        _place_card(manifest)
+    else:
+        link = _link_bin(manifest)
+        _write_autostart(manifest, link)
+        if manifest["role"] == "lock":
+            from up_store.tools.lock import enable as enable_lock
+            enable_lock()
     state = load_state()
     state["installed"][plugin_id] = {
         "version": manifest["version"],
         "role": manifest["role"],
         "name": manifest["name"],
         "enabled": True,
-        "bin": manifest["bin"],
+        "bin": manifest.get("bin") or "",
+        "upquick": manifest.get("upquick") is not None,
     }
     save_state(state)
     config_dir().mkdir(parents=True, exist_ok=True)
@@ -186,6 +251,14 @@ def update_available(source: Path):
     return ready
 
 
+def install_defaults(source: Path):
+    installed = []
+    for plugin_id in default_ids(source):
+        install(source, plugin_id)
+        installed.append(plugin_id)
+    return installed
+
+
 def rows(source: Path):
     state = load_state()
     listed = []
@@ -194,6 +267,7 @@ def rows(source: Path):
         listed.append({
             **entry,
             "bin": info.get("bin", "") if info else "",
+            "upquick": bool(info and info.get("upquick")),
             "installed": info is not None,
             "enabled": bool(info and info.get("enabled")),
             "installedVersion": info.get("version") if info else "",

@@ -4,7 +4,9 @@ from pathlib import Path
 
 ID_RE = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
-ROLES = {"monitors", "lock", "notifications", "power", "ai-usage"}
+BAR_ROLES = {"date", "volume", "weather", "world-clock", "battery"}
+TOOL_ROLES = {"monitors", "lock", "notifications", "power", "ai-usage"}
+ROLES = BAR_ROLES | TOOL_ROLES
 
 
 class StoreError(Exception):
@@ -55,6 +57,35 @@ def load_catalog(source: Path):
     return plugins
 
 
+def _entry_name(plugin_id, value):
+    if not isinstance(value, str) or not value or value.startswith(".") or "/" in value or "\\" in value:
+        raise StoreError(f"{plugin_id} needs an entry file")
+    return value
+
+
+def _read_card(directory: Path, plugin_id, role, raw):
+    if role not in BAR_ROLES:
+        raise StoreError(f"{plugin_id} is not a bar card")
+    if not isinstance(raw, dict):
+        raise StoreError(f"{plugin_id} needs an upquick slot")
+    slot = raw.get("slot")
+    if slot != role:
+        raise StoreError(f"{plugin_id} slot does not match its role")
+    entry_name = _entry_name(plugin_id, raw.get("entry", "main.js"))
+    listed = directory / "upquick.json"
+    try:
+        card = json.loads(listed.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise StoreError(f"{plugin_id} is missing upquick.json") from error
+    if card.get("id") != plugin_id or card.get("slot") != slot:
+        raise StoreError(f"{plugin_id} does not match upquick.json")
+    if card.get("entry", "main.js") != entry_name:
+        raise StoreError(f"{plugin_id} entry does not match upquick.json")
+    if not (directory / entry_name).is_file():
+        raise StoreError(f"{plugin_id} is missing {entry_name}")
+    return {"slot": slot, "entry": entry_name}
+
+
 def read_manifest(directory: Path):
     path = directory / "manifest.json"
     try:
@@ -62,20 +93,47 @@ def read_manifest(directory: Path):
     except (OSError, json.JSONDecodeError) as error:
         raise StoreError(f"cannot read {path}: {error}") from error
     entry = validate_entry(data)
+    card = data.get("upquick")
     bin_name = data.get("bin")
-    if not isinstance(bin_name, str) or re.fullmatch(r"up-[a-z][a-z0-9-]{0,31}", bin_name) is None:
-        raise StoreError(f"{entry['id']} needs a bin name")
-    if not (directory / bin_name).is_file():
-        raise StoreError(f"{entry['id']} is missing {bin_name}")
+    if entry["role"] in BAR_ROLES:
+        if bin_name is not None:
+            raise StoreError(f"{entry['id']} is a bar card and has no command")
+        entry["upquick"] = _read_card(directory, entry["id"], entry["role"], card)
+        entry["bin"] = ""
+    else:
+        if card is not None:
+            raise StoreError(f"{entry['id']} is not a bar card")
+        if not isinstance(bin_name, str) or re.fullmatch(r"up-[a-z][a-z0-9-]{0,31}", bin_name) is None:
+            raise StoreError(f"{entry['id']} needs a bin name")
+        if not (directory / bin_name).is_file():
+            raise StoreError(f"{entry['id']} is missing {bin_name}")
+        entry["upquick"] = None
+        entry["bin"] = bin_name
     autostart = data.get("autostart")
     if autostart is not None:
+        if entry["upquick"] is not None:
+            raise StoreError(f"{entry['id']} is a bar card and does not autostart")
         if not isinstance(autostart, dict) or not isinstance(autostart.get("args"), list):
             raise StoreError(f"{entry['id']} autostart needs args")
         if any(not isinstance(part, str) or not part for part in autostart["args"]):
             raise StoreError(f"{entry['id']} autostart args must be text")
-    entry["bin"] = bin_name
     entry["autostart"] = autostart
     return entry
+
+
+def default_marker(source: Path, plugin_id: str) -> Path:
+    if ID_RE.fullmatch(plugin_id or "") is None:
+        raise StoreError(f"plugin id is not valid: {plugin_id}")
+    return source / "plugins" / f"{plugin_id}.default"
+
+
+def is_default(source: Path, plugin_id: str) -> bool:
+    path = default_marker(source, plugin_id)
+    return path.is_file() and not path.is_symlink()
+
+
+def default_ids(source: Path):
+    return [entry["id"] for entry in load_catalog(source) if is_default(source, entry["id"])]
 
 
 def version_key(version):

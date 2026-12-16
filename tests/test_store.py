@@ -6,10 +6,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from up_store.catalog import StoreError, load_catalog, read_manifest, version_key
+from up_store.catalog import StoreError, default_ids, is_default, load_catalog, read_manifest, version_key
 from up_store.cli import main as cli_main
 from up_store.paths import config_dir
-from up_store.service import install, load_state, remove, rows, update, update_available
+from up_store.service import install, install_defaults, load_state, remove, rows, update, update_available
 from up_store.tools.ai import WEEK, log_use, summary
 from up_store.tools.lock import rewrite_locker
 from up_store.tools.monitors import load_profile, parse_xrandr, place, save_profile, set_primary, set_scale, xrandr_argv
@@ -38,12 +38,13 @@ class HomeCase(unittest.TestCase):
     def setUp(self):
         self._old = {
             key: os.environ.get(key)
-            for key in ("UP_PLUGINS_HOME", "UP_PLUGINS_SOURCE", "UP_STORE_PLAIN")
+            for key in ("UP_PLUGINS_HOME", "UP_PLUGINS_SOURCE", "UP_STORE_PLAIN", "UPQUICK_PLUGIN_ROOT")
         }
         self.home = tempfile.mkdtemp(prefix="up-plugins-")
         os.environ["UP_PLUGINS_HOME"] = self.home
         os.environ["UP_PLUGINS_SOURCE"] = str(ROOT)
         os.environ["UP_STORE_PLAIN"] = "1"
+        os.environ["UPQUICK_PLUGIN_ROOT"] = str(Path(self.home) / "upquick-plugins")
 
     def tearDown(self):
         shutil.rmtree(self.home, ignore_errors=True)
@@ -59,8 +60,12 @@ class CatalogTests(unittest.TestCase):
         entries = load_catalog(ROOT)
         self.assertEqual(
             [item["id"] for item in entries],
-            ["monitors", "lock", "notifications", "power", "ai-usage"],
+            [
+                "calendar", "volume", "weather", "world-clock", "battery",
+                "monitors", "lock", "notifications", "power", "ai-usage",
+            ],
         )
+        self.assertEqual(default_ids(ROOT), [item["id"] for item in entries])
         for entry in entries:
             manifest = read_manifest(ROOT / "plugins" / entry["id"])
             self.assertEqual(manifest["id"], entry["id"])
@@ -86,11 +91,22 @@ class StoreTests(HomeCase):
             '[Desktop Entry]\nExec=xautolock -time 5 -locker "i3lock -c 000000"\n',
             encoding="utf-8",
         )
-        self.assertEqual(cli_main(["install-all"]), 0)
+        self.assertEqual(cli_main(["install-defaults"]), 0)
         state = load_state()
-        self.assertEqual(set(state["installed"]), {"monitors", "lock", "notifications", "power", "ai-usage"})
+        self.assertEqual(
+            set(state["installed"]),
+            {
+                "calendar", "volume", "weather", "world-clock", "battery",
+                "monitors", "lock", "notifications", "power", "ai-usage",
+            },
+        )
+        placed = Path(os.environ["UPQUICK_PLUGIN_ROOT"])
         for plugin_id, info in state["installed"].items():
             self.assertTrue(info["enabled"])
+            if info.get("upquick"):
+                self.assertTrue((placed / plugin_id / "main.js").is_file(), plugin_id)
+                self.assertFalse((placed / plugin_id / "manifest.json").exists(), plugin_id)
+                continue
             link = Path(self.home) / ".local/bin" / info["bin"]
             self.assertTrue(link.is_symlink(), plugin_id)
         self.assertEqual((config_dir() / "lock-theme").read_text(encoding="utf-8").strip(), "ink")
@@ -169,6 +185,54 @@ class StoreTests(HomeCase):
         update(origin, "ai-usage")
         self.assertEqual(load_state()["installed"]["ai-usage"]["version"], "0.2.0")
         self.assertEqual(update_available(origin), [])
+
+    def test_a_plugin_without_a_sidecar_is_not_default(self):
+        origin = Path(self.home) / "src"
+        shutil.copytree(ROOT / "plugins" / "power", origin / "plugins" / "power")
+        (origin / "plugins" / "power.default").write_text("default\n", encoding="utf-8")
+        radio = origin / "plugins" / "radio"
+        radio.mkdir(parents=True)
+        (radio / "manifest.json").write_text(json.dumps({
+            "id": "radio",
+            "name": "Radio",
+            "summary": "A later plugin with no default sidecar.",
+            "version": "0.1.0",
+            "role": "notifications",
+            "bin": "up-radio",
+        }), encoding="utf-8")
+        (radio / "up-radio").write_text("#!/bin/bash\nexit 0\n", encoding="utf-8")
+        (radio / "up-radio").chmod(0o755)
+        (origin / "catalog.json").write_text(json.dumps({
+            "version": 1,
+            "plugins": [
+                {
+                    "id": "power",
+                    "name": "Power",
+                    "summary": "Choose a power profile, sleep, and what closing the lid does.",
+                    "version": "0.1.0",
+                    "role": "power",
+                },
+                {
+                    "id": "radio",
+                    "name": "Radio",
+                    "summary": "A later plugin with no default sidecar.",
+                    "version": "0.1.0",
+                    "role": "notifications",
+                },
+            ],
+        }), encoding="utf-8")
+        self.assertTrue(is_default(origin, "power"))
+        self.assertFalse(is_default(origin, "radio"))
+        self.assertEqual(install_defaults(origin), ["power"])
+        self.assertNotIn("radio", load_state()["installed"])
+
+    def test_bar_cards_match_the_upquick_sources(self):
+        upquick = Path("/home/joseph/code/upquick/plugins")
+        for plugin_id in ("calendar", "volume", "weather", "world-clock", "battery"):
+            for name in ("main.js", "upquick.json"):
+                copied = (ROOT / "plugins" / plugin_id / name).read_bytes()
+                original = (upquick / plugin_id / name).read_bytes()
+                self.assertEqual(copied, original, f"{plugin_id}/{name}")
 
     def test_remove_drops_the_link(self):
         install(ROOT, "power")

@@ -10,13 +10,17 @@ Clone this repository and run:
 ./install.sh
 ```
 
-That puts `up-store` and `up-plugin` on `~/.local/bin` and installs the five plugins. This checkout stays the source. After `git pull`, `up-plugin update ID` installs the newer copy.
+That puts `up-store` and `up-plugin` on `~/.local/bin` and installs the default plugins. This checkout stays the source. After `git pull`, `up-plugin update ID` installs the newer copy.
+
+A default plugin has one sidecar beside its directory: `plugins/<id>.default`. The installer installs those. A plugin with no sidecar is not installed. It can still be installed later from the store.
 
 The published list is [catalog.json](catalog.json):
 
 https://raw.githubusercontent.com/calledtoconstruct/up-plugins/main/catalog.json
 
 ## Plugins
+
+The bar cards are Calendar, Volume, Weather, World clock, and Battery. Each one is shown on the Up Quick bar and opens its card from that item.
 
 - Monitor layout (`up-monitors`) remembers the connected screens and puts that arrangement back at login.
 - Lock screen (`up-lock`) picks the lock color. The session menu and idle lock use it.

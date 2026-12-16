@@ -43,4 +43,4 @@ PY
 export UP_PLUGINS_HOME="$BASE"
 export UP_PLUGINS_SOURCE="$ROOT"
 export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
-python3 -m up_store.cli install-all
+python3 -m up_store.cli install-defaults

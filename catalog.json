@@ -2,6 +2,41 @@
   "version": 1,
   "plugins": [
     {
+      "id": "calendar",
+      "name": "Calendar",
+      "summary": "Month on the bar. The card opens from that item.",
+      "version": "0.1.0",
+      "role": "date"
+    },
+    {
+      "id": "volume",
+      "name": "Volume",
+      "summary": "Volume on the bar. The card opens from that item.",
+      "version": "0.1.0",
+      "role": "volume"
+    },
+    {
+      "id": "weather",
+      "name": "Weather",
+      "summary": "Weather on the bar. The card opens from that item.",
+      "version": "0.1.0",
+      "role": "weather"
+    },
+    {
+      "id": "world-clock",
+      "name": "World clock",
+      "summary": "World clock on the bar. The card opens from that item.",
+      "version": "0.1.0",
+      "role": "world-clock"
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "summary": "Battery on the bar. The card opens from that item.",
+      "version": "0.1.0",
+      "role": "battery"
+    },
+    {
       "id": "monitors",
       "name": "Monitor layout",
       "summary": "Remember the arrangement of the screens that are connected and put it back.",

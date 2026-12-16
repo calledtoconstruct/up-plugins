@@ -1,0 +1,11 @@
+{
+  "id": "volume",
+  "name": "Volume",
+  "summary": "Volume on the bar. The card opens from that item.",
+  "version": "0.1.0",
+  "role": "volume",
+  "upquick": {
+    "slot": "volume",
+    "entry": "main.js"
+  }
+}

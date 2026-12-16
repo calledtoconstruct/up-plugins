@@ -1,0 +1,11 @@
+{
+  "id": "world-clock",
+  "name": "World clock",
+  "summary": "World clock on the bar. The card opens from that item.",
+  "version": "0.1.0",
+  "role": "world-clock",
+  "upquick": {
+    "slot": "world-clock",
+    "entry": "main.js"
+  }
+}

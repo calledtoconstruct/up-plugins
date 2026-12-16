@@ -80,7 +80,9 @@ def run_store(chooser=None, opener=None, source=None):
     row = next((item for item in listed if label(item) == choice), None)
     if row is None:
         return None
-    if row["enabled"]:
+    if row["enabled"] and row.get("upquick"):
+        actions = ["Update", "Remove"]
+    elif row["enabled"]:
         actions = ["Open", "Update", "Remove"]
     elif row["installed"]:
         actions = ["Enable", "Remove"]
