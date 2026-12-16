@@ -1,0 +1,8 @@
+{
+  "id": "power",
+  "name": "Power",
+  "summary": "Choose a power profile, sleep, and what closing the lid does.",
+  "version": "0.1.0",
+  "role": "power",
+  "bin": "up-power"
+}

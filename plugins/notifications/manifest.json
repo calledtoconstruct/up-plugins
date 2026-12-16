@@ -1,0 +1,9 @@
+{
+  "id": "notifications",
+  "name": "Notifications",
+  "summary": "Keep a history of notifications. Another plugin can take this job.",
+  "version": "0.1.0",
+  "role": "notifications",
+  "bin": "up-notify",
+  "autostart": {"args": ["watch"]}
+}

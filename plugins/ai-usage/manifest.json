@@ -1,0 +1,8 @@
+{
+  "id": "ai-usage",
+  "name": "AI usage",
+  "summary": "Keep a local count of AI use by provider. Nothing is sent off the machine.",
+  "version": "0.1.0",
+  "role": "ai-usage",
+  "bin": "up-ai"
+}

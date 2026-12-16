@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "monitors",
+      "name": "Monitor layout",
+      "summary": "Remember the arrangement of the screens that are connected and put it back.",
+      "version": "0.1.0",
+      "role": "monitors"
+    },
+    {
+      "id": "lock",
+      "name": "Lock screen",
+      "summary": "Pick the look the machine locks to, and use it from the session menu.",
+      "version": "0.1.0",
+      "role": "lock"
+    },
+    {
+      "id": "notifications",
+      "name": "Notifications",
+      "summary": "Keep a history of notifications. Another plugin can take this job.",
+      "version": "0.1.0",
+      "role": "notifications"
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "summary": "Choose a power profile, sleep, and what closing the lid does.",
+      "version": "0.1.0",
+      "role": "power"
+    },
+    {
+      "id": "ai-usage",
+      "name": "AI usage",
+      "summary": "Keep a local count of AI use by provider. Nothing is sent off the machine.",
+      "version": "0.1.0",
+      "role": "ai-usage"
+    }
+  ]
+}

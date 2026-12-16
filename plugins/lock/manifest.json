@@ -1,0 +1,8 @@
+{
+  "id": "lock",
+  "name": "Lock screen",
+  "summary": "Pick the look the machine locks to, and use it from the session menu.",
+  "version": "0.1.0",
+  "role": "lock",
+  "bin": "up-lock"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "monitors",
+  "name": "Monitor layout",
+  "summary": "Remember the arrangement of the screens that are connected and put it back.",
+  "version": "0.1.0",
+  "role": "monitors",
+  "bin": "up-monitors",
+  "autostart": {"args": ["apply"]}
+}
