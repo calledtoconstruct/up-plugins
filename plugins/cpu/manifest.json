@@ -1,0 +1,10 @@
+{
+  "id": "cpu",
+  "name": "Processor",
+  "summary": "Processor use on the bar. A click opens the system monitor.",
+  "version": "0.1.0",
+  "role": "cpu",
+  "bar": {
+    "slot": "cpu"
+  }
+}

@@ -2,6 +2,34 @@
   "version": 1,
   "plugins": [
     {
+      "id": "cpu",
+      "name": "Processor",
+      "summary": "Processor use on the bar. A click opens the system monitor.",
+      "version": "0.1.0",
+      "role": "cpu"
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "summary": "Memory use on the bar.",
+      "version": "0.1.0",
+      "role": "memory"
+    },
+    {
+      "id": "filesystem",
+      "name": "Disk",
+      "summary": "Free space on the bar. A click opens disk usage.",
+      "version": "0.1.0",
+      "role": "filesystem"
+    },
+    {
+      "id": "network",
+      "name": "Network",
+      "summary": "Wireless signal on the bar. A click opens the network picker.",
+      "version": "0.1.0",
+      "role": "network"
+    },
+    {
       "id": "calendar",
       "name": "Calendar",
       "summary": "Month on the bar. The card opens from that item.",

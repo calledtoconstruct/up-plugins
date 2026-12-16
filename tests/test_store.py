@@ -71,16 +71,19 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(
             [item["id"] for item in entries],
             [
+                "cpu", "memory", "filesystem", "network",
                 "calendar", "volume", "weather", "world-clock", "battery",
                 "monitors", "lock", "notifications", "power", "ai-usage",
             ],
         )
         self.assertEqual(default_ids(ROOT), [item["id"] for item in entries])
-        self.assertEqual(sidecar_order(ROOT, "volume"), 1)
+        self.assertEqual(sidecar_order(ROOT, "cpu"), 1)
+        self.assertEqual(sidecar_order(ROOT, "volume"), 5)
+        self.assertEqual(sidecar_order(ROOT, "calendar"), 9)
         self.assertIsNone(sidecar_order(ROOT, "monitors"))
         self.assertEqual(
             default_bar_order(ROOT),
-            ["volume", "battery", "weather", "world-clock", "date"],
+            ["cpu", "memory", "filesystem", "network", "volume", "battery", "weather", "world-clock", "date"],
         )
         for entry in entries:
             manifest = read_manifest(ROOT / "plugins" / entry["id"])
@@ -112,6 +115,7 @@ class StoreTests(HomeCase):
         self.assertEqual(
             set(state["installed"]),
             {
+                "cpu", "memory", "filesystem", "network",
                 "calendar", "volume", "weather", "world-clock", "battery",
                 "monitors", "lock", "notifications", "power", "ai-usage",
             },
@@ -122,6 +126,10 @@ class StoreTests(HomeCase):
             if info.get("upquick"):
                 self.assertTrue((placed / plugin_id / "main.js").is_file(), plugin_id)
                 self.assertFalse((placed / plugin_id / "manifest.json").exists(), plugin_id)
+                continue
+            if info.get("bar"):
+                self.assertFalse((placed / plugin_id).exists(), plugin_id)
+                self.assertEqual(info.get("bin"), "")
                 continue
             link = Path(self.home) / ".local/bin" / info["bin"]
             self.assertTrue(link.is_symlink(), plugin_id)
@@ -134,7 +142,7 @@ class StoreTests(HomeCase):
         self.assertEqual((config_dir() / "plugin-source").read_text(encoding="utf-8").strip(), str(ROOT))
         self.assertEqual(
             (Path(self.home) / "bar-order").read_text(encoding="utf-8"),
-            "volume\nbattery\nweather\nworld-clock\ndate\n",
+            "cpu\nmemory\nfilesystem\nnetwork\nvolume\nbattery\nweather\nworld-clock\ndate\n",
         )
         listed = rows(ROOT)
         monitors = next(item for item in listed if item["id"] == "monitors")

@@ -197,6 +197,8 @@ def install(source: Path, plugin_id: str):
     _disable_role(manifest["role"], manifest["id"])
     if manifest.get("upquick"):
         _place_card(manifest)
+    elif manifest.get("bar"):
+        pass
     else:
         link = _link_bin(manifest)
         _write_autostart(manifest, link)
@@ -211,6 +213,7 @@ def install(source: Path, plugin_id: str):
         "enabled": True,
         "bin": manifest.get("bin") or "",
         "upquick": manifest.get("upquick") is not None,
+        "bar": manifest.get("bar") is not None,
     }
     save_state(state)
     config_dir().mkdir(parents=True, exist_ok=True)
@@ -279,6 +282,7 @@ def rows(source: Path):
             **entry,
             "bin": info.get("bin", "") if info else "",
             "upquick": bool(info and info.get("upquick")),
+            "bar": bool(info and info.get("bar")),
             "installed": info is not None,
             "enabled": bool(info and info.get("enabled")),
             "installedVersion": info.get("version") if info else "",

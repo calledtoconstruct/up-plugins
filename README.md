@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/calledtoconstruct/up-plugins/main/catalog.json
 
 ## Plugins
 
-The bar cards are Calendar, Volume, Weather, World clock, and Battery. Each one is shown on the Up Quick bar and opens its card from that item.
+The bar, left to right, is Processor, Memory, Disk, Network, Volume, Battery, Weather, World clock, and Calendar. Processor, Memory, Disk, and Network are drawn by the bar. A click still opens the system monitor, disk usage, or the network picker, and Memory only closes its popup. They are plugins so that order stays in the sidecar. Volume, Battery, Weather, World clock, and Calendar are cards and open from those items.
 
 - Monitor layout (`up-monitors`) remembers the connected screens and puts that arrangement back at login.
 - Lock screen (`up-lock`) picks the lock color. The session menu and idle lock use it.

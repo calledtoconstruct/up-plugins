@@ -1,13 +1,27 @@
 from up_store.paths import bar_order_path, upquick_config_dir
 
 LABELS = {
+    "cpu": "Processor",
+    "memory": "Memory",
+    "filesystem": "Disk",
+    "network": "Network",
     "volume": "Volume",
     "battery": "Battery",
     "weather": "Weather",
     "world-clock": "World clock",
     "date": "Calendar",
 }
-BUILTIN = ("volume", "battery", "weather", "world-clock", "date")
+BUILTIN = (
+    "cpu",
+    "memory",
+    "filesystem",
+    "network",
+    "volume",
+    "battery",
+    "weather",
+    "world-clock",
+    "date",
+)
 
 
 def user_order_path():

@@ -1,0 +1,10 @@
+{
+  "id": "memory",
+  "name": "Memory",
+  "summary": "Memory use on the bar.",
+  "version": "0.1.0",
+  "role": "memory",
+  "bar": {
+    "slot": "memory"
+  }
+}

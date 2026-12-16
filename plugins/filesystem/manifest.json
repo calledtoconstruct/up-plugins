@@ -1,0 +1,10 @@
+{
+  "id": "filesystem",
+  "name": "Disk",
+  "summary": "Free space on the bar. A click opens disk usage.",
+  "version": "0.1.0",
+  "role": "filesystem",
+  "bar": {
+    "slot": "filesystem"
+  }
+}

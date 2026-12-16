@@ -1,0 +1,10 @@
+{
+  "id": "network",
+  "name": "Network",
+  "summary": "Wireless signal on the bar. A click opens the network picker.",
+  "version": "0.1.0",
+  "role": "network",
+  "bar": {
+    "slot": "network"
+  }
+}

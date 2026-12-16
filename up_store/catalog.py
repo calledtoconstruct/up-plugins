@@ -4,7 +4,9 @@ from pathlib import Path
 
 ID_RE = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
-BAR_ROLES = {"date", "volume", "weather", "world-clock", "battery"}
+BAR_CARD_ROLES = {"date", "volume", "weather", "world-clock", "battery"}
+BAR_MODULE_ROLES = {"cpu", "memory", "filesystem", "network"}
+BAR_ROLES = BAR_CARD_ROLES | BAR_MODULE_ROLES
 TOOL_ROLES = {"monitors", "lock", "notifications", "power", "ai-usage"}
 ROLES = BAR_ROLES | TOOL_ROLES
 
@@ -86,6 +88,15 @@ def _read_card(directory: Path, plugin_id, role, raw):
     return {"slot": slot, "entry": entry_name}
 
 
+def _read_module(plugin_id, role, raw):
+    if not isinstance(raw, dict):
+        raise StoreError(f"{plugin_id} needs a bar slot")
+    slot = raw.get("slot")
+    if slot != role:
+        raise StoreError(f"{plugin_id} slot does not match its role")
+    return {"slot": slot}
+
+
 def read_manifest(directory: Path):
     path = directory / "manifest.json"
     try:
@@ -95,14 +106,21 @@ def read_manifest(directory: Path):
     entry = validate_entry(data)
     card = data.get("upquick")
     bin_name = data.get("bin")
-    if entry["role"] in BAR_ROLES:
+    entry["bar"] = None
+    if entry["role"] in BAR_CARD_ROLES:
         if bin_name is not None:
             raise StoreError(f"{entry['id']} is a bar card and has no command")
         entry["upquick"] = _read_card(directory, entry["id"], entry["role"], card)
         entry["bin"] = ""
+    elif entry["role"] in BAR_MODULE_ROLES:
+        if bin_name is not None or card is not None:
+            raise StoreError(f"{entry['id']} is a bar item and has no command")
+        entry["upquick"] = None
+        entry["bar"] = _read_module(entry["id"], entry["role"], data.get("bar"))
+        entry["bin"] = ""
     else:
-        if card is not None:
-            raise StoreError(f"{entry['id']} is not a bar card")
+        if card is not None or data.get("bar") is not None:
+            raise StoreError(f"{entry['id']} is not a bar item")
         if not isinstance(bin_name, str) or re.fullmatch(r"up-[a-z][a-z0-9-]{0,31}", bin_name) is None:
             raise StoreError(f"{entry['id']} needs a bin name")
         if not (directory / bin_name).is_file():
@@ -111,8 +129,8 @@ def read_manifest(directory: Path):
         entry["bin"] = bin_name
     autostart = data.get("autostart")
     if autostart is not None:
-        if entry["upquick"] is not None:
-            raise StoreError(f"{entry['id']} is a bar card and does not autostart")
+        if entry["upquick"] is not None or entry["bar"] is not None:
+            raise StoreError(f"{entry['id']} is a bar item and does not autostart")
         if not isinstance(autostart, dict) or not isinstance(autostart.get("args"), list):
             raise StoreError(f"{entry['id']} autostart needs args")
         if any(not isinstance(part, str) or not part for part in autostart["args"]):
@@ -155,10 +173,10 @@ def default_bar_order(source: Path):
         if number is None:
             continue
         manifest = read_manifest(source / "plugins" / entry["id"])
-        card = manifest.get("upquick")
-        if not card:
+        placed = manifest.get("upquick") or manifest.get("bar")
+        if not placed:
             continue
-        ranked.append((number, card["slot"], entry["id"]))
+        ranked.append((number, placed["slot"], entry["id"]))
     ranked.sort()
     slots = []
     for _number, slot, _plugin_id in ranked:
