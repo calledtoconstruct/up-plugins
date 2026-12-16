@@ -1,0 +1,8 @@
+{
+  "id": "menu",
+  "name": "Menu",
+  "summary": "The Go menu. Search reaches every page and every application.",
+  "version": "0.1.0",
+  "role": "menu",
+  "bin": "up-menu"
+}

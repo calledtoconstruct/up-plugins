@@ -1,0 +1,30 @@
+#!/bin/bash
+# Finds the store checkout, then runs the menu.
+set -euo pipefail
+BASE="${UP_PLUGINS_HOME:-$HOME}"
+SOURCE="${UP_PLUGINS_SOURCE:-}"
+if [ -n "$SOURCE" ] && [ ! -f "$SOURCE/up_store/__init__.py" ]; then
+	SOURCE=""
+fi
+if [ -z "$SOURCE" ] && [ -f "$BASE/.config/up/plugin-source" ]; then
+	SOURCE="$(tr -d '\r\n' < "$BASE/.config/up/plugin-source")"
+	if [ ! -f "$SOURCE/up_store/__init__.py" ]; then
+		SOURCE=""
+	fi
+fi
+if [ -z "$SOURCE" ]; then
+	DEFAULT="$BASE/.local/share/up/plugin-src"
+	RELATIVE="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
+	if [ -f "$DEFAULT/up_store/__init__.py" ]; then
+		SOURCE="$DEFAULT"
+	elif [ -f "$RELATIVE/up_store/__init__.py" ]; then
+		SOURCE="$RELATIVE"
+	fi
+fi
+if [ -z "$SOURCE" ]; then
+	echo "Up plugin source was not found. Run install.sh from the up-plugins checkout." >&2
+	exit 1
+fi
+export UP_PLUGINS_SOURCE="$SOURCE"
+export PYTHONPATH="$SOURCE${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m up_store.tools.menu "$@"
