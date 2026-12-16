@@ -29,6 +29,7 @@ The bar, left to right, is Processor, Memory, Disk, Network, Volume, Battery, We
 - Notifications (`up-notify`) keeps a local history. Another notifications plugin can take this job.
 - Power (`up-power`) sets a power profile, sleeps, and records what closing the lid does. Applying the lid action to logind needs sudo on the Up machine. The battery meter stays the UpQuick battery card.
 - AI usage (`up-ai`) counts tokens by provider on this machine. Nothing is sent off the machine.
+- Menu (`up-menu`) is the Go menu. Typing searches every page and every application, and the window uses the active theme. The application-launcher key opens this menu on Apps.
 
 The pickers are the same kind of window as the Up power picker.
 

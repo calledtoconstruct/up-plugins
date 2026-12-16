@@ -73,7 +73,7 @@ class CatalogTests(unittest.TestCase):
             [
                 "cpu", "memory", "filesystem", "network",
                 "calendar", "volume", "weather", "world-clock", "battery",
-                "monitors", "lock", "notifications", "power", "ai-usage",
+                "monitors", "lock", "notifications", "power", "ai-usage", "menu",
             ],
         )
         self.assertEqual(default_ids(ROOT), [item["id"] for item in entries])
@@ -117,7 +117,7 @@ class StoreTests(HomeCase):
             {
                 "cpu", "memory", "filesystem", "network",
                 "calendar", "volume", "weather", "world-clock", "battery",
-                "monitors", "lock", "notifications", "power", "ai-usage",
+                "monitors", "lock", "notifications", "power", "ai-usage", "menu",
             },
         )
         placed = Path(os.environ["UPQUICK_PLUGIN_ROOT"])

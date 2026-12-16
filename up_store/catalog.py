@@ -7,7 +7,7 @@ VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 BAR_CARD_ROLES = {"date", "volume", "weather", "world-clock", "battery"}
 BAR_MODULE_ROLES = {"cpu", "memory", "filesystem", "network"}
 BAR_ROLES = BAR_CARD_ROLES | BAR_MODULE_ROLES
-TOOL_ROLES = {"monitors", "lock", "notifications", "power", "ai-usage"}
+TOOL_ROLES = {"monitors", "lock", "notifications", "power", "ai-usage", "menu"}
 ROLES = BAR_ROLES | TOOL_ROLES
 
 

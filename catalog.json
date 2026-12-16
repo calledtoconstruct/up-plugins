@@ -98,6 +98,13 @@
       "summary": "Keep a local count of AI use by provider. Nothing is sent off the machine.",
       "version": "0.1.0",
       "role": "ai-usage"
+    },
+    {
+      "id": "menu",
+      "name": "Menu",
+      "summary": "The Go menu. Search reaches every page and every application.",
+      "version": "0.1.0",
+      "role": "menu"
     }
   ]
 }
