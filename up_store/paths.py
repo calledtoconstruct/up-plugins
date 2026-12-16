@@ -48,3 +48,19 @@ def upquick_root() -> Path:
     if override:
         return Path(override)
     return Path("/usr/local/share/upquick/plugins")
+
+
+def bar_order_path() -> Path:
+    override = os.environ.get("UPQUICK_BAR_ORDER")
+    if override:
+        return Path(override)
+    return upquick_root().parent / "bar-order"
+
+
+def upquick_config_dir() -> Path:
+    if os.environ.get("UP_PLUGINS_HOME"):
+        return home() / ".config" / "upquick"
+    config_home = os.environ.get("XDG_CONFIG_HOME")
+    if config_home:
+        return Path(config_home) / "upquick"
+    return home() / ".config" / "upquick"

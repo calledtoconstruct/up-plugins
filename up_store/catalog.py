@@ -136,5 +136,36 @@ def default_ids(source: Path):
     return [entry["id"] for entry in load_catalog(source) if is_default(source, entry["id"])]
 
 
+def sidecar_order(source: Path, plugin_id: str):
+    if not is_default(source, plugin_id):
+        return None
+    try:
+        text = default_marker(source, plugin_id).read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    if re.fullmatch(r"[1-9][0-9]{0,3}", text) is None:
+        return None
+    return int(text)
+
+
+def default_bar_order(source: Path):
+    ranked = []
+    for entry in load_catalog(source):
+        number = sidecar_order(source, entry["id"])
+        if number is None:
+            continue
+        manifest = read_manifest(source / "plugins" / entry["id"])
+        card = manifest.get("upquick")
+        if not card:
+            continue
+        ranked.append((number, card["slot"], entry["id"]))
+    ranked.sort()
+    slots = []
+    for _number, slot, _plugin_id in ranked:
+        if slot not in slots:
+            slots.append(slot)
+    return slots
+
+
 def version_key(version):
     return tuple(int(part) for part in version.split("."))

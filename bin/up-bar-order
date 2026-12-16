@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+export UP_PLUGINS_SOURCE="${UP_PLUGINS_SOURCE:-$ROOT}"
+export PYTHONPATH="$UP_PLUGINS_SOURCE${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m up_store.tools.bar_order "$@"

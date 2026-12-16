@@ -38,6 +38,7 @@ def write(name, module):
 
 write("up-store", "up_store.ui")
 write("up-plugin", "up_store.cli")
+write("up-bar-order", "up_store.tools.bar_order")
 PY
 
 export UP_PLUGINS_HOME="$BASE"

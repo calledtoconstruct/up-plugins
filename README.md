@@ -14,6 +14,8 @@ That puts `up-store` and `up-plugin` on `~/.local/bin` and installs the default 
 
 A default plugin has one sidecar beside its directory: `plugins/<id>.default`. The installer installs those. A plugin with no sidecar is not installed. It can still be installed later from the store.
 
+A whole number in that sidecar is the plugin's default place on the bar, left to right. A smaller number sits further left. A sidecar with no number still marks a default plugin, and that plugin is not a bar item. Setup, then Bar order, writes `~/.config/upquick/bar-order` for one person. That file replaces the default order. Reset removes it.
+
 The published list is [catalog.json](catalog.json):
 
 https://raw.githubusercontent.com/calledtoconstruct/up-plugins/main/catalog.json

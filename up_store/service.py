@@ -4,8 +4,8 @@ import shutil
 import stat
 from pathlib import Path
 
-from up_store.catalog import StoreError, default_ids, load_catalog, read_manifest, version_key
-from up_store.paths import autostart_dir, bin_dir, config_dir, plugin_dir, state_file, upquick_root
+from up_store.catalog import StoreError, default_bar_order, default_ids, load_catalog, read_manifest, version_key
+from up_store.paths import autostart_dir, bar_order_path, bin_dir, config_dir, plugin_dir, state_file, upquick_root
 
 
 def load_state():
@@ -251,11 +251,22 @@ def update_available(source: Path):
     return ready
 
 
+def write_default_bar_order(source: Path):
+    slots = default_bar_order(source)
+    if not slots:
+        return None
+    path = bar_order_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(slots) + "\n", encoding="utf-8")
+    return path
+
+
 def install_defaults(source: Path):
     installed = []
     for plugin_id in default_ids(source):
         install(source, plugin_id)
         installed.append(plugin_id)
+    write_default_bar_order(source)
     return installed
 
 

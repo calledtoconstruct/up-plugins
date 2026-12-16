@@ -6,11 +6,21 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from up_store.catalog import StoreError, default_ids, is_default, load_catalog, read_manifest, version_key
+from up_store.catalog import (
+    StoreError,
+    default_bar_order,
+    default_ids,
+    is_default,
+    load_catalog,
+    read_manifest,
+    sidecar_order,
+    version_key,
+)
 from up_store.cli import main as cli_main
 from up_store.paths import config_dir
 from up_store.service import install, install_defaults, load_state, remove, rows, update, update_available
 from up_store.tools.ai import WEEK, log_use, summary
+from up_store.tools.bar_order import menu, move_slot
 from up_store.tools.lock import rewrite_locker
 from up_store.tools.monitors import load_profile, parse_xrandr, place, save_profile, set_primary, set_scale, xrandr_argv
 from up_store.tools.notify import consume, history_path, parse_notify_block, record
@@ -66,6 +76,12 @@ class CatalogTests(unittest.TestCase):
             ],
         )
         self.assertEqual(default_ids(ROOT), [item["id"] for item in entries])
+        self.assertEqual(sidecar_order(ROOT, "volume"), 1)
+        self.assertIsNone(sidecar_order(ROOT, "monitors"))
+        self.assertEqual(
+            default_bar_order(ROOT),
+            ["volume", "battery", "weather", "world-clock", "date"],
+        )
         for entry in entries:
             manifest = read_manifest(ROOT / "plugins" / entry["id"])
             self.assertEqual(manifest["id"], entry["id"])
@@ -116,6 +132,10 @@ class StoreTests(HomeCase):
         self.assertIn("X-Up-Plugin=notifications", watched)
         self.assertIn("watch", watched)
         self.assertEqual((config_dir() / "plugin-source").read_text(encoding="utf-8").strip(), str(ROOT))
+        self.assertEqual(
+            (Path(self.home) / "bar-order").read_text(encoding="utf-8"),
+            "volume\nbattery\nweather\nworld-clock\ndate\n",
+        )
         listed = rows(ROOT)
         monitors = next(item for item in listed if item["id"] == "monitors")
         self.assertEqual(monitors["bin"], "up-monitors")
@@ -225,6 +245,19 @@ class StoreTests(HomeCase):
         self.assertFalse(is_default(origin, "radio"))
         self.assertEqual(install_defaults(origin), ["power"])
         self.assertNotIn("radio", load_state()["installed"])
+
+    def test_bar_order_moves_one_item_left(self):
+        user = Path(self.home) / "user-order"
+        system = Path(self.home) / "system-order"
+        system.write_text("volume\nbattery\nweather\nworld-clock\ndate\n", encoding="utf-8")
+        answers = iter(["2. Battery", "Move left", None])
+
+        def choose(_title, _options):
+            return next(answers)
+
+        menu(choose, user, system)
+        self.assertEqual(user.read_text(encoding="utf-8").splitlines()[0], "battery")
+        self.assertEqual(move_slot(["date", "volume"], "date", 1), ["volume", "date"])
 
     def test_bar_cards_match_the_upquick_sources(self):
         upquick = Path("/home/joseph/code/upquick/plugins")
