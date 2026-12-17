@@ -28,9 +28,13 @@ def plain_choose(title, options):
     return None
 
 
-def rofi_choose(title, options):
+def upquick_choose(title, options):
+    import os
+    binary = shutil.which(os.environ.get("UPQUICK_BIN", "upquick"))
+    if binary is None:
+        return None
     completed = subprocess.run(
-        ["rofi", "-dmenu", "-i", "-p", title],
+        [binary, "--pick", title],
         input="\n".join(options) + "\n",
         text=True,
         capture_output=True,
@@ -44,10 +48,11 @@ def rofi_choose(title, options):
 
 def choose(title, options):
     import os
-    plain = os.environ.get("UP_STORE_PLAIN") == "1" or shutil.which("rofi") is None or not sys.stdin.isatty()
-    if plain:
+    if os.environ.get("UP_STORE_PLAIN") == "1" or not sys.stdin.isatty():
         return plain_choose(title, options)
-    return rofi_choose(title, options)
+    if shutil.which(os.environ.get("UPQUICK_BIN", "upquick")) is None:
+        return plain_choose(title, options)
+    return upquick_choose(title, options)
 
 
 def label(row):
